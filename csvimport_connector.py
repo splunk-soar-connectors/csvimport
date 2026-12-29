@@ -55,7 +55,12 @@ class CsvImportConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -84,14 +89,21 @@ class CsvImportConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -135,7 +147,9 @@ class CsvImportConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
@@ -143,7 +157,12 @@ class CsvImportConnector(BaseConnector):
         try:
             r = request_func(url, verify=False, **kwargs)
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -153,9 +172,16 @@ class CsvImportConnector(BaseConnector):
         try:
             info = phantomrules.vault_info(vault_id=vault_id)[2][0]
         except IndexError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, "No file with vault ID found"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, "No file with vault ID found"), None
+            )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error retrieving file from vault: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error retrieving file from vault: {e!s}"
+                ),
+                None,
+            )
         file_info["path"] = info["path"]
         file_info["name"] = info["name"]
         if not file_type:
@@ -166,14 +192,21 @@ class CsvImportConnector(BaseConnector):
 
     def _handle_create_csv(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        ret_val, container_id = self._validate_integer(action_result, param["container_id"], "Container ID", False)
+        ret_val, container_id = self._validate_integer(
+            action_result, param["container_id"], "Container ID", False
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
-        ret_val, page_size = self._validate_integer(action_result, param.get("limit", 1000), "Limit", False)
+        ret_val, page_size = self._validate_integer(
+            action_result, param.get("limit", 1000), "Limit", False
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        ret_val, response = self._make_rest_call(f"/rest/artifact?_filter_container_id={container_id}&page_size={page_size}", action_result)
+        ret_val, response = self._make_rest_call(
+            f"/rest/artifact?_filter_container_id={container_id}&page_size={page_size}",
+            action_result,
+        )
         if phantom.is_fail(ret_val):
             self.debug_print("Error while fetching artifact from the container")
             return action_result.get_status()
@@ -200,19 +233,27 @@ class CsvImportConnector(BaseConnector):
             writer = csv.writer(csvfile)
             writer.writerow([escape_csv_formula(fieldname) for fieldname in fieldnames])
             for row in response["data"]:
-                writer.writerow([escape_csv_formula(row.get(fieldname)) for fieldname in fieldnames])
-        vault_ret_dict = phantomrules.vault_add(container=container_id, file_location=file_loc, file_name=filename)
+                writer.writerow(
+                    [escape_csv_formula(row.get(fieldname)) for fieldname in fieldnames]
+                )
+        vault_ret_dict = phantomrules.vault_add(
+            container=container_id, file_location=file_loc, file_name=filename
+        )
         if vault_ret_dict[0]:
             vault_details = {phantom.APP_JSON_VAULT_ID: vault_ret_dict[2], "file_name": filename}
             action_result.add_data(vault_details)
             self.debug_print("Successfully Created CSV")
             return action_result.set_status(phantom.APP_SUCCESS, "Successfully Created CSV")
 
-        return action_result.set_status(phantom.APP_ERROR, f"Error adding file to vault: {vault_ret_dict}")
+        return action_result.set_status(
+            phantom.APP_ERROR, f"Error adding file to vault: {vault_ret_dict}"
+        )
 
     def _handle_ingest_csv(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
-        ret_val, container_id = self._validate_integer(action_result, param["container_id"], "Container ID", False)
+        ret_val, container_id = self._validate_integer(
+            action_result, param["container_id"], "Container ID", False
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         vault_id = param["vault_id"]
@@ -228,7 +269,9 @@ class CsvImportConnector(BaseConnector):
         # Make sure container exists first, provide a better error message than waiting for save_artifacts to fail
         ret_val, message, _ = self.get_container_info(container_id)
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, f"Unable to find container: {message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Unable to find container: {message}"
+            )
 
         # run_automation = param.get('run_automation', True)
         if vault_id:
@@ -256,13 +299,20 @@ class CsvImportConnector(BaseConnector):
                         }
                         artifacts_list.append(artifact_json)
                     if artifacts_list:
-                        create_artifacts_status, create_artifacts_msg, _ = self.save_artifacts(artifacts_list)
+                        create_artifacts_status, create_artifacts_msg, _ = self.save_artifacts(
+                            artifacts_list
+                        )
                         if phantom.is_fail(create_artifacts_status):
                             self.debug_print(f"Error saving artifacts: {create_artifacts_msg}")
-                            return action_result.set_status(phantom.APP_ERROR, f"Error saving artifacts: {create_artifacts_msg}")
+                            return action_result.set_status(
+                                phantom.APP_ERROR, f"Error saving artifacts: {create_artifacts_msg}"
+                            )
 
                 except Exception:
-                    return action_result.set_status(phantom.APP_ERROR, f"Error while performing file operation. File:{csv_vault_path}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR,
+                        f"Error while performing file operation. File:{csv_vault_path}",
+                    )
         data = {"vault_id": vault_id}
         action_result.add_data(data)
         return action_result.set_status(phantom.APP_SUCCESS, "Successfully Ingested CSV")
@@ -271,16 +321,24 @@ class CsvImportConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, CSVIMPORT_INVALID_INT.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, CSVIMPORT_INVALID_INT.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, CSVIMPORT_INVALID_INT.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, CSVIMPORT_INVALID_INT.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, CSVIMPORT_ERR_NEGATIVE_INT_PARAM.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, CSVIMPORT_ERR_NEGATIVE_INT_PARAM.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, CSVIMPORT_ERR_INVALID_PARAM.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, CSVIMPORT_ERR_INVALID_PARAM.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
