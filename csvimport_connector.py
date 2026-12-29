@@ -29,7 +29,7 @@ from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 from phantom_common import paths
 
-from csvimport_consts import *
+import csvimport_consts as consts
 from csvimport_utils import escape_csv_formula
 
 
@@ -322,22 +322,22 @@ class CsvImportConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, CSVIMPORT_INVALID_INT.format(param=key)
+                        phantom.APP_ERROR, consts.CSVIMPORT_INVALID_INT.format(param=key)
                     ), None
 
                 parameter = int(parameter)
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, CSVIMPORT_INVALID_INT.format(param=key)
+                    phantom.APP_ERROR, consts.CSVIMPORT_INVALID_INT.format(param=key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, CSVIMPORT_ERR_NEGATIVE_INT_PARAM.format(param=key)
+                    phantom.APP_ERROR, consts.CSVIMPORT_ERR_NEGATIVE_INT_PARAM.format(param=key)
                 ), None
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, CSVIMPORT_ERR_INVALID_PARAM.format(param=key)
+                    phantom.APP_ERROR, consts.CSVIMPORT_ERR_INVALID_PARAM.format(param=key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -348,8 +348,8 @@ class CsvImportConnector(BaseConnector):
         :return: error message
         """
 
-        err_code = ERR_CODE_UNAVAILABLE
-        err_msg = ERR_MSG_UNAVAILABLE
+        err_code = consts.ERR_CODE_UNAVAILABLE
+        err_msg = consts.ERR_MSG_UNAVAILABLE
         try:
             if hasattr(e, "args"):
                 if len(e.args) > 1:
