@@ -15,9 +15,9 @@ class EscapeCsvFormulaTestCase(unittest.TestCase):
                 self.assertEqual(escape_csv_formula(value), f"'{value}")
 
     def test_escapes_formula_prefix_after_whitespace(self):
-        self.assertEqual(escape_csv_formula("  =1+1"), "'  =1+1")
+        assert (escape_csv_formula("  =1+1")) == ("'  =1+1")
 
     def test_preserves_safe_and_non_string_values(self):
-        self.assertEqual(escape_csv_formula("example"), "example")
-        self.assertEqual(escape_csv_formula(""), "")
-        self.assertEqual(escape_csv_formula(42), 42)
+        assert (escape_csv_formula("example")) == ("example")
+        assert (escape_csv_formula("")) == ("")
+        assert (escape_csv_formula(42)) == 42
