@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 1.1.3 <br>
 Product Vendor: Splunk <br>
 Product Name: CSV Import <br>
-Minimum Product Version: 6.1.0
+Minimum Product Version: 7.0.0
 
 Ingest CSV files into Phantom
 
