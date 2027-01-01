@@ -12,7 +12,7 @@ class EscapeCsvFormulaTestCase(unittest.TestCase):
     def test_escapes_formula_prefixes(self):
         for value in ("=1+1", "+cmd", "-2+3", "@SUM(A1:A2)", "\t=1+1", "\r=1+1"):
             with self.subTest(value=value):
-                self.assertEqual(escape_csv_formula(value), f"'{value}")
+                assert escape_csv_formula(value) == f"'{value}"
 
     def test_escapes_formula_prefix_after_whitespace(self):
         assert (escape_csv_formula("  =1+1")) == ("'  =1+1")
