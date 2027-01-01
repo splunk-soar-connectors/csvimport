@@ -1,4 +1,4 @@
-# File: csvimport_connector.py
+# This source file is csvimport_connector.py.
 # Copyright (c) 2022-2026 Splunk Inc.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -273,7 +273,6 @@ class CsvImportConnector(BaseConnector):
                 phantom.APP_ERROR, f"Unable to find container: {message}"
             )
 
-        # run_automation = param.get('run_automation', True)
         if vault_id:
             ret_val, file_info = self._get_file_info_from_vault(action_result, vault_id)
             if phantom.is_fail(ret_val):
@@ -393,7 +392,6 @@ class CsvImportConnector(BaseConnector):
 
 
 if __name__ == "__main__":
-    # import sys
     import pudb
 
     pudb.set_trace()
